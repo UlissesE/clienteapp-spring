@@ -1,47 +1,52 @@
 package br.com.clienteapp.clienteapp.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
-import java.util.UUID;
 
 @Entity
 @Table(name = "clientes")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@SuperBuilder(toBuilder = true)
+@DiscriminatorColumn(name = "tipo")
+@Getter @NoArgsConstructor @AllArgsConstructor @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Cliente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @NotBlank(message = "Nome é obrigatório")
     @Size(max = 100, message = "Nome deve ter no máximo 100 caracteres")
     @Column(nullable = false, length = 100)
     private String nome;
 
+    @Setter
     @NotBlank(message = "Email é obrigatório")
     @Email(message = "Email inválido")
     @Column(nullable = false, unique = true)
     private String email;
 
-    @NotBlank(message = "CPF é obrigatório")
-    @Size(min = 11, max = 11, message = "CPF deve ter 11 dígitos")
-    @Column(nullable = false, unique = true, length = 11)
-    private String cpf;
+    @Setter
+    @NotBlank(message = "Telefone é obrigatório")
+    @Size(max = 12, message = "Telefone deve ter no máximo 12 caracteres")
+    @Column(nullable = false, length = 12)
+    private String telefone;
 
-    @NotNull(message = "Tipo de cliente é obrigatório")
-    @Enumerated(EnumType.STRING)
+    @Setter
+    @NotNull(message = "Data de Nascimento é obrigatória")
+    @Past
     @Column(nullable = false)
-    private TipoCliente tipo;
+    private LocalDate dataNascimento;
 
+    @Setter
     @Column(nullable = false)
+    @Builder.Default
     private Boolean ativo = true;
 
     @Column(updatable = false)
@@ -52,4 +57,17 @@ public abstract class Cliente {
         this.criadoEm = LocalDateTime.now();
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Cliente cliente)) return false;
+        return Objects.equals(id, cliente.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+
+    public abstract String getDocumento();
+    public abstract String getResumo();
 }
